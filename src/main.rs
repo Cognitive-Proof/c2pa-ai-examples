@@ -249,7 +249,10 @@ fn component_ref(ctx: &Arc<Context>, path: &Path) -> Result<HashedUri> {
     let detailed: Value = serde_json::from_str(&reader.detailed_json())?;
     let hash = find_hash(&detailed["manifests"][&manifest], &format!("c2pa.assertions/{ing}"))
         .context("ingredient hash not found")?;
-    let hash = BASE64.decode(hash.as_str().context("hash is not text")?)?;
+    // Reports write byte strings as `b64'<base64>'` (c2pa-rs #2998); older ones as plain base64.
+    let hash = hash.as_str().context("hash is not text")?;
+    let hash = hash.strip_prefix("b64'").and_then(|h| h.strip_suffix('\'')).unwrap_or(hash);
+    let hash = BASE64.decode(hash)?;
     Ok(HashedUri::new(format!("self#jumbf=/c2pa/{manifest}/c2pa.assertions/{ing}"), None, &hash))
 }
 
@@ -701,6 +704,15 @@ fn main() -> Result<()> {
         })], true),
         &[parent(&n01)],
         "n01 upscaled by a generative model: resizing declared compositeWithTrainedAlgorithmicMedia.")?;
+    g.sign(IncludesAi, "i22_generative_erase.jpg", &g.src("photo-filled.jpg"),
+        actions(vec![opened(), json!({
+            "action": "c2pa.deleted",
+            "digitalSourceType": dst("compositeWithTrainedAlgorithmicMedia"),
+            "softwareAgent": agent("Northwind Photo Editor Generative Erase", "12.3"),
+            "description": "Removed an object and filled the area with a generative model",
+        })], true),
+        &[parent(&n01)],
+        "n01 with an object erased by an AI eraser: c2pa.deleted declared compositeWithTrainedAlgorithmicMedia, because a generative model filled the removed area. The deletion removes content, but the fill is AI.")?;
 
     let target = component_ref(&g.ctx, &i02)?;
     g.sign_with(NoAi, "n07_ai_component_deleted.jpg", &g.src("photo.jpg"), &[parent(&i02)],

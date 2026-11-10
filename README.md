@@ -72,6 +72,7 @@ classifier gives are in [`labels.json`](labels.json).
 | `i19_video_with_ai_voice_track.mp4` | Captured video whose audio track was dubbed (`c2pa.dubbed`) with synthetic speech: AI in one track of mixed media. |
 | `i20_ai_in_second_actions_assertion.jpg` | Two actions assertions (created and gathered); the generative fill is only in the second. |
 | `i21_capture_generative_upscale.jpg` | n01 upscaled by a generative model: `c2pa.resized` declaring `compositeWithTrainedAlgorithmicMedia`. Compare n13 and u18. |
+| `i22_generative_erase.jpg` | n01 with an object erased by an AI eraser: `c2pa.deleted` declaring `compositeWithTrainedAlgorithmicMedia`, because a generative model filled the removed area. Compare i17. |
 | **no-ai** | |
 | `n01_camera_capture.jpg` | `digitalCapture`. |
 | `n02_capture_cropped_and_adjusted.jpg` | n01 cropped and colour-adjusted; `c2pa.adjustedColor` declares `humanEdits` (`c2pa.color_adjustments` is deprecated). |
@@ -164,7 +165,9 @@ it in plain language, with worked examples, and
    list (entity-specific) or is `c2pa.unknown`, and has no source type, also makes the result
    unclear: a complete history says what was recorded, not that the classifier understands it.
 
-   Every actions assertion in the manifest counts, created or gathered.
+   Every actions assertion in the manifest counts, created or gathered. A source type on
+   `c2pa.deleted` counts like any other: an AI eraser that fills the removed area with a
+   generative model declares it (i22), so the fill is AI evidence.
    A `digitalSourceType` on a `c2pa.placed` whose components were all deleted later no longer
    counts.
 7. **Redaction.** A manifest that redacts an ingredient or actions assertion from its history
@@ -184,8 +187,13 @@ it in plain language, with worked examples, and
      - an AI source type on any action;
      - an AI component.
    - **unknown** if the origin, any component or any source type is unclear, or the history may
-     be incomplete. Only a v2 actions assertion with `allActionsIncluded: true` rules out
-     unrecorded actions; v1 actions and an omitted field don't.
+     be incomplete. Only v2 actions assertions rule out unrecorded actions: with
+     `allActionsIncluded: true`, or with the field omitted where the spec version the claim
+     declares made it optional. It was optional in 2.2, recommended in 2.3 and 2.4, and is
+     required from 2.5, so an omission counts as complete for a claim declaring an earlier
+     version (or none) and as possibly incomplete from 2.5. v1 actions and `false` never rule
+     them out. The version comes from `specVersion` in `claim_generator_info` (2.4 and later)
+     or on the claim (2.3).
    - **no-ai** otherwise.
 
 **Source types** are matched as full URIs: IPTC terms under
@@ -206,9 +214,9 @@ differently; their `classifierReason` shows the AI in the history.
 
 The classifier ignores `signingCredential.untrusted`. See trust below. Cases c2pa-rs can't
 build as files, such as published-only and metadata-only update manifests (its Builder always
-records `c2pa.opened`), are covered by unit tests in `src/classify.rs`. So are an older v2
-assertion that omits `allActionsIncluded` (read as possibly incomplete), and full template
-precedence (`*`, then the named template, then the action).
+records `c2pa.opened`), are covered by unit tests in `src/classify.rs`. So are a v2
+assertion that omits `allActionsIncluded` under different declared spec versions, and full
+template precedence (`*`, then the named template, then the action).
 
 ## Schema checks
 
@@ -292,6 +300,9 @@ The classifier's unit tests:
 cargo test --release
 ```
 
-The committed files were built with c2pa-rs `f5ec249b` (branch `fix/builder-related-assertions`).
-a16 relies on that branch filling in unhashed `relatedAssertions`
-([contentauth/c2pa-rs#2986](https://github.com/contentauth/c2pa-rs/pull/2986)).
+The committed files were built with c2pa-rs `d25a1266` (branch `ai-examples-base`): upstream
+`main` at `4973da77` with the two commits of
+[contentauth/c2pa-rs#2986](https://github.com/contentauth/c2pa-rs/pull/2986) on top. a16 relies
+on #2986 filling in unhashed `relatedAssertions`. From `4973da77`, c2pa-rs reports byte strings
+as `b64'…'` ([#2998](https://github.com/contentauth/c2pa-rs/pull/2998)); the generator reads
+both that and the older plain base64.

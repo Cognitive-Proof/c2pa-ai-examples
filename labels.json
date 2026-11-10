@@ -313,6 +313,13 @@
     "classifierReason": "opened parent: ingredient 'n01_camera_capture.jpg' -> created as digitalCapture; c2pa.resized as compositeWithTrainedAlgorithmicMedia"
   },
   {
+    "file": "files/includes-ai/i22_generative_erase.jpg",
+    "expected": "includes-ai",
+    "description": "n01 with an object erased by an AI eraser: c2pa.deleted declared compositeWithTrainedAlgorithmicMedia, because a generative model filled the removed area. The deletion removes content, but the fill is AI.",
+    "validationState": "Trusted",
+    "classifierReason": "opened parent: ingredient 'n01_camera_capture.jpg' -> created as digitalCapture; c2pa.deleted as compositeWithTrainedAlgorithmicMedia (the removed area was filled by a generative model)"
+  },
+  {
     "file": "files/no-ai/n07_ai_component_deleted.jpg",
     "expected": "no-ai",
     "description": "i02 with its AI component removed, recorded by c2pa.deleted. AI is in the history but not in the current content.",
@@ -457,7 +464,7 @@
     "expected": "unknown",
     "description": "i02 opened and its AI ingredient assertion redacted. The AI content is still there; only its provenance is hidden, so redaction must not read as no AI.",
     "validationState": "Invalid",
-    "classifierReason": "opened parent: ingredient 'i02_ai_element_placed.jpg' -> opened parent: ingredient 'n01_camera_capture.jpg' -> created as digitalCapture; redacts self#jumbf=/c2pa/urn:c2pa:df153919-6af2-4209-bf74-c62763ca0033/c2pa.assertions/c2pa.ingredient.v3__1",
+    "classifierReason": "opened parent: ingredient 'i02_ai_element_placed.jpg' -> opened parent: ingredient 'n01_camera_capture.jpg' -> created as digitalCapture; redacts self#jumbf=/c2pa/urn:c2pa:632c7496-4230-4232-8dfb-cae2b61ede9f/c2pa.assertions/c2pa.ingredient.v3__1",
     "knownSdkIssue": {
       "code": "assertion.action.ingredientMismatch",
       "note": "c2pa-rs rejects i02's c2pa.placed for referencing the redacted ingredient, which Validate_Assertions allows",

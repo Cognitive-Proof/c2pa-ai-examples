@@ -44,7 +44,9 @@ flowchart TD
 ```
 
 "History complete" means every actions assertion is `c2pa.actions.v2` with
-`allActionsIncluded: true`. A v1 assertion, or an omitted field, may hide unrecorded actions.
+`allActionsIncluded: true`, or with the field omitted where the claim's declared spec version
+made it optional (before 2.5, or no version declared). A v1 assertion, `false`, or an omission
+under 2.5 or later may hide unrecorded actions.
 
 ## 2. Origin and ingredients
 

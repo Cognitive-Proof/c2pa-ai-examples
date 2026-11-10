@@ -147,7 +147,7 @@ Go through every later action.
 The specification doesn't require a generative edit to say so, which is why an edit that says
 nothing can't be assumed to be human. A declared `humanEdits` settles it.
 
-*Examples: i01 and i21 (generative edits); i13 (a hand drawing on an AI image); n13 and u18 (the
+*Examples: i01 and i21 (generative edits); i22 (an AI eraser, declared on the deletion); i13 (a hand drawing on an AI image); n13 and u18 (the
 same enhancement with and without a declaration); u16 (an edit that says nothing); u15 (a custom
 action).*
 
@@ -168,8 +168,13 @@ type).*
 ### Step 9: Is the history complete?
 
 Each actions list should say whether it records **all** the actions (`allActionsIncluded:
-true`). If any list says it doesn't, leaves the flag out, or uses the older (v1) format, there
-may be steps nobody wrote down.
+true`). If any list says it doesn't, or uses the older (v1) format, there may be steps nobody
+wrote down.
+
+Leaving the flag out depends on the version of the C2PA specification the file says it follows.
+The flag was optional before version 2.5, so a file made under an earlier version (or that
+doesn't say) isn't penalised for leaving it out. From 2.5 it's required, so leaving it out
+means there may be missing steps.
 
 *Examples: u10 and i10 (marked incomplete); u03 (older format).*
 
