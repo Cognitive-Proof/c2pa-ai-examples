@@ -105,6 +105,8 @@ classifier gives are in [`labels.json`](labels.json).
 | `u16_capture_then_unspecified_edit.jpg` | n01 then `c2pa.edited` with no source type. The spec doesn't require a generative edit to declare one, so even a complete history can't rule it out. |
 | `u18_capture_enhanced_undeclared.jpg` | n01 `c2pa.enhanced` with no source type: the action name doesn't say whether a generative model did it. |
 | `u19_update_adds_model_disclosure.jpg` | Update manifest over n01 adding a `c2pa.ai-disclosure`: unchanged content, but a model is now said to be involved in an undeclared way. |
+| `u20_created_as_composite.jpg` | `c2pa.created` as `composite`: IPTC allows any of its elements to be generative, so the type alone doesn't settle it. |
+| `u21_capture_edited_as_composite.jpg` | n01 with `c2pa.edited` declaring `composite`: the added elements may be generative. |
 | `u17_ai_ingredient_redacted.jpg` | i02 opened and its AI ingredient assertion redacted, with reason `c2pa.trade-secret.present`. The AI content is still there; only its provenance is hidden, so redaction must not read as no AI. See [known SDK issues](#known-c2pa-rs-issues). |
 | **invalid** | |
 | `x01_disclosure_missing_model_type.jpg` | `c2pa.ai-disclosure` without the required `modelType`. |
@@ -217,6 +219,8 @@ build as files, such as published-only and metadata-only update manifests (its B
 records `c2pa.opened`), are covered by unit tests in `src/classify.rs`. So are a v2
 assertion that omits `allActionsIncluded` under different declared spec versions, and full
 template precedence (`*`, then the named template, then the action).
+
+Every claim declares `specVersion: "2.4.0"` in `claim_generator_info`, which the C2PA Conformance Program requires for 2.4. The classifier reads it when deciding whether an omitted `allActionsIncluded` rules out unrecorded actions.
 
 ## Schema checks
 

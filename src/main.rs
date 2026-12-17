@@ -25,6 +25,9 @@ use classify::{Store, Verdict, C2PA, IPTC};
 use serde_json::{json, Value};
 
 const GENERATOR: &str = "c2pa-ai-examples";
+/// The C2PA specification version every claim declares in `claim_generator_info`, which the
+/// Conformance Program requires from 2.4.
+const SPEC_VERSION: &str = "2.4.0";
 const REMOTE_URL: &str = "https://northwindtraders.com/c2pa/manifests/u06-not-published.c2pa";
 
 fn dst(kind: &str) -> String {
@@ -189,7 +192,7 @@ impl Gen {
             json!({
                 "title": title,
                 "format": mime(out),
-                "claim_generator_info": [{ "name": GENERATOR, "version": env!("CARGO_PKG_VERSION") }],
+                "claim_generator_info": [{ "name": GENERATOR, "version": env!("CARGO_PKG_VERSION"), "specVersion": SPEC_VERSION }],
             })
             .to_string(),
         )?)
@@ -213,7 +216,7 @@ fn settings(root: &Path, verify_after_sign: bool) -> Result<Settings> {
     }
     // Mark a manifest whose only action is c2pa.opened as allActionsIncluded: true.
     s["builder"]["actions"]["auto_all_actions_included"] = json!(true);
-    s["builder"]["claim_generator_info"] = json!({ "name": GENERATOR, "version": env!("CARGO_PKG_VERSION") });
+    s["builder"]["claim_generator_info"] = json!({ "name": GENERATOR, "version": env!("CARGO_PKG_VERSION"), "specVersion": SPEC_VERSION });
     // Keep the check offline and deterministic: u06's remote manifest is never published.
     s["verify"]["remote_manifest_fetch"] = json!(false);
     s["verify"]["verify_after_sign"] = json!(verify_after_sign);
@@ -868,6 +871,18 @@ fn main() -> Result<()> {
             b.add_assertion("c2pa.ai-disclosure", &model_disclosure("c2pa.types.model.pytorch", "Northwind Scene Model"))?;
             Ok(())
         })?;
+    g.sign(Unknown, "u20_created_as_composite.jpg", &g.src("photo-collage.jpg"),
+        actions(vec![created("composite", editor(), "Composite of several elements")], true), &[],
+        "Created as composite: IPTC allows any of its elements to be generative, so the type alone doesn't settle it.")?;
+    g.sign(Unknown, "u21_capture_edited_as_composite.jpg", &g.src("photo-adjusted.jpg"),
+        actions(vec![opened(), json!({
+            "action": "c2pa.edited",
+            "digitalSourceType": dst("composite"),
+            "softwareAgent": editor(),
+            "description": "Combined with other elements",
+        })], true),
+        &[parent(&n01)],
+        "n01 edited as composite: the added elements may be generative.")?;
     g.sign(Unknown, "u13_empty_with_unknown_component.jpg", &g.src("photo-unsigned.jpg"),
         actions(vec![empty_created(), placed("photo", editor())], true),
         &[component("photo", &unsigned_photo)],

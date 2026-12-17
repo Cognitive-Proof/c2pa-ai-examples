@@ -464,7 +464,7 @@
     "expected": "unknown",
     "description": "i02 opened and its AI ingredient assertion redacted. The AI content is still there; only its provenance is hidden, so redaction must not read as no AI.",
     "validationState": "Invalid",
-    "classifierReason": "opened parent: ingredient 'i02_ai_element_placed.jpg' -> opened parent: ingredient 'n01_camera_capture.jpg' -> created as digitalCapture; redacts self#jumbf=/c2pa/urn:c2pa:632c7496-4230-4232-8dfb-cae2b61ede9f/c2pa.assertions/c2pa.ingredient.v3__1",
+    "classifierReason": "opened parent: ingredient 'i02_ai_element_placed.jpg' -> opened parent: ingredient 'n01_camera_capture.jpg' -> created as digitalCapture; redacts self#jumbf=/c2pa/urn:c2pa:0362658d-3ad2-4b87-bda8-c920539674db/c2pa.assertions/c2pa.ingredient.v3__1",
     "knownSdkIssue": {
       "code": "assertion.action.ingredientMismatch",
       "note": "c2pa-rs rejects i02's c2pa.placed for referencing the redacted ingredient, which Validate_Assertions allows",
@@ -484,6 +484,20 @@
     "description": "Update manifest over n01 that adds a c2pa.ai-disclosure. The content is unchanged, but a model is now said to be involved in a way no source type declares.",
     "validationState": "Trusted",
     "classifierReason": "update manifest adds c2pa.ai-disclosure over ingredient 'untitled ingredient' -> created as digitalCapture"
+  },
+  {
+    "file": "files/unknown/u20_created_as_composite.jpg",
+    "expected": "unknown",
+    "description": "Created as composite: IPTC allows any of its elements to be generative, so the type alone doesn't settle it.",
+    "validationState": "Trusted",
+    "classifierReason": "created as composite"
+  },
+  {
+    "file": "files/unknown/u21_capture_edited_as_composite.jpg",
+    "expected": "unknown",
+    "description": "n01 edited as composite: the added elements may be generative.",
+    "validationState": "Trusted",
+    "classifierReason": "opened parent: ingredient 'n01_camera_capture.jpg' -> created as digitalCapture; c2pa.edited as composite"
   },
   {
     "file": "files/unknown/u13_empty_with_unknown_component.jpg",
